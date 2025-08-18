@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin & User Login</title>
+
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --error-color: #dc2626;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      --radius: 12px;
+      --transition: 0.3s ease-in-out;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg-gradient);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 1rem;
+    }
+
+    .flip-container {
+      perspective: 1000px;
+      width: 100%;
+      max-width: 360px;
+      height: 400px;
+    }
+
+    .flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .flip-container.flipped .flipper {
+      transform: rotateY(180deg);
+    }
+
+    .front, .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #111827;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      margin-bottom: 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      color: #fff;
+      transition: background var(--transition);
+    }
+
+    .login-btn {
+      background: var(--success);
+    }
+
+    .login-btn:hover {
+      background: var(--success-hover);
+    }
+
+    .switch-btn {
+      background: var(--primary);
+      margin-top: 0.75rem;
+    }
+
+    .switch-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .error {
+      color: var(--error-color);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      text-align: center;
+      min-height: 1rem;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 400px) {
+      h2 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flip-container" id="flip-box">
+    <div class="flipper">
+      
+      <!-- FRONT - Admin Login -->
+      <div class="front">
+        <h2>Admin Login</h2>
+        <input type="text" id="adminUser" placeholder="Admin Username">
+        <input type="password" id="adminPass" placeholder="Password">
+        <button class="login-btn" onclick="adminLogin()">Login</button>
+        <button class="switch-btn" onclick="flipCard()">Switch to User</button>
+        <div class="error" id="admin-error"></div>
+      </div>
+
+      <!-- BACK - User Login -->
+      <div class="back">
+        <h2>User Login</h2>
+        <input type="text" id="userUser" placeholder="User Username">
+        <input type="password" id="userPass" placeholder="Password">
+        <button class="login-btn" onclick="userLogin()">Login</button>
+        <button class="switch-btn" onclick="flipCard()">Switch to Admin</button>
+        <div class="error" id="user-error"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function flipCard() {
+      document.getElementById("flip-box").classList.toggle("flipped");
+    }
+
+    function adminLogin() {
+      const username = document.getElementById("adminUser").value.trim();
+      const password = document.getElementById("adminPass").value.trim();
+      const errorEl = document.getElementById("admin-error");
+
+      errorEl.textContent = "";
+
+      if (!username || !password) {
+        errorEl.textContent = "Please fill in all fields.";
+        return;
+      }
+
+      fetch("http://localhost:5000/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          localStorage.setItem("isAdmin", "true");
+          window.location.href = "admin-dashboard.html";
+        } else {
+          errorEl.textContent = "Invalid username or password.";
+        }
+      })
+      .catch(() => {
+        errorEl.textContent = "Server error. Please try again.";
+      });
+    }
+
+    function userLogin() {
+      const username = document.getElementById("userUser").value.trim();
+      const password = document.getElementById("userPass").value.trim();
+      const errorEl = document.getElementById("user-error");
+
+      errorEl.textContent = "";
+
+      if (!username || !password) {
+        errorEl.textContent = "Please fill in all fields.";
+        return;
+      }
+
+      fetch("http://localhost:5000/api/user/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          localStorage.setItem("isUser", "true");
+          window.location.href = "user-dashboard.html";
+        } else {
+          errorEl.textContent = "Invalid username or password.";
+        }
+      })
+      .catch(() => {
+        errorEl.textContent = "Server error. Please try again.";
+      });
+    }
+  </script>
+
+</body>
+</html>

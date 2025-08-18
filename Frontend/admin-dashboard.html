@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: #111827;
+    }
+
+    /* Navbar */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+
+    header button {
+      background: var(--danger);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      color: white;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+
+    header button:hover {
+      background: var(--danger-hover);
+    }
+
+    /* Dashboard layout */
+    main {
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); /* always 2 cards per row */
+      gap: 2rem;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 2rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    .card i {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .card button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .card button:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Mobile view: 1 card per row */
+    @media (max-width: 600px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    if (localStorage.getItem("isAdmin") !== "true") {
+      window.location.href = "adminLogin.html";
+    }
+  </script>
+
+  <!-- Navbar -->
+  <header>
+    <h1>Welcome, Admin 👋</h1>
+    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </header>
+
+  <!-- Dashboard Cards -->
+  <main>
+    <div class="card" onclick="location.href='capture.html'">
+      <i class="fas fa-camera"></i>
+      <h2>Register & Capture</h2>
+      <button>Open</button>
+    </div>
+
+    <div class="card" onclick="location.href='recognize.html'">
+      <i class="fas fa-user-check"></i>
+      <h2>Mark Attendance</h2>
+      <button>Open</button>
+    </div>
+
+    <div class="card" onclick="location.href='attendence.html'">
+      <i class="fas fa-list"></i>
+      <h2>View Attendance</h2>
+      <button>Open</button>
+    </div>
+
+    <div class="card" onclick="location.href='students.html'">
+      <i class="fas fa-users"></i>
+      <h2>View Registered Students</h2>
+      <button>Open</button>
+    </div>
+  </main>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("isAdmin");
+      window.location.href = "adminLogin.html";
+    }
+  </script>
+
+</body>
+</html>

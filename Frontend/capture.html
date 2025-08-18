@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register & Capture Face</title>
+
+  <script>
+    if (localStorage.getItem("isAdmin") !== "true") {
+      window.location.href = "adminLogin.html";
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --error: #dc2626;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --radius: 10px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      color: #111827;
+    }
+
+    label {
+      display: block;
+      margin-top: 1rem;
+      text-align: left;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+    }
+
+    button {
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      transition: background 0.3s;
+      width: 100%;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    .status {
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .back-btn {
+      margin-top: 1rem;
+      background: #6b7280;
+    }
+
+    .back-btn:hover {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Register & Capture Face Data</h1>
+
+    <label for="userId">Enter User ID</label>
+    <input type="number" id="userId" placeholder="e.g. 1" required>
+
+    <label for="name">Enter Name</label>
+    <input type="text" id="name" placeholder="e.g. John Doe" required>
+
+    <label for="email">Enter Email</label>
+    <input type="email" id="email" placeholder="e.g. john@example.com" required>
+
+    <button onclick="captureFace()">Register & Capture</button>
+
+    <p id="status" class="status"></p>
+
+    <button class="back-btn" onclick="window.location.href='index.html'">Back to Home</button>
+  </div>
+
+  <script>
+    function captureFace() {
+      const userId = document.getElementById("userId").value.trim();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const statusEl = document.getElementById("status");
+
+      statusEl.textContent = "";
+      statusEl.className = "status";
+
+      if (!userId || !name || !email) {
+        statusEl.textContent = "⚠ Please fill in all fields.";
+        statusEl.classList.add("error");
+        return;
+      }
+
+      statusEl.textContent = "⏳ Registering student & capturing face...";
+      statusEl.classList.remove("error", "success");
+
+      fetch("http://localhost:5000/api/capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: parseInt(userId),
+          name,
+          email
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        statusEl.textContent = "✅ " + data.message;
+        statusEl.classList.add("success");
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        statusEl.textContent = "❌ Error during registration or face capture.";
+        statusEl.classList.add("error");
+      });
+    }
+  </script>
+
+</body>
+</html>
